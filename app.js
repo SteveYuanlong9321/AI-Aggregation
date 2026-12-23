@@ -5,6 +5,7 @@ const welcome = $("welcome");
 const toast = $("toast");
 const historyList = $("history-list");
 let conversations = [];
+let sessionKeys = {gemini:"",glm:"",openrouter:""};
 let currentConversation = [];
 
 let activeConversationId = null;
@@ -13,7 +14,7 @@ const translations = {
   "zh-CN": {
     installApp:"下载应用", settings:"设置", preferences:"偏好设置", settingsDescription:"API Key 默认只在当前页面内存中使用。勾选记住后才会保存在此浏览器；共享设备请勿保存。",
     show:"显示", hide:"隐藏", rememberKeys:"在此浏览器记住 API Key（不建议在公共设备使用）", clearKeys:"清除密钥", saveSettings:"保存设置",
-    apiNotice:"注意：当前版本尚未连接模型服务。保存密钥不会自动启用 AI 回复。",
+    apiNotice:"API Key 仅用于本次请求，不会由服务器保存。免费额度受服务商限制。",
     newChat:"新建对话", workspace:"工作空间", chat:"聊天", recent:"最近对话", frontendReady:"前端原型已就绪", apiNotConfigured:"API 尚未配置",
     openMenu:"打开菜单", newConversation:"新对话", eyebrow:"MULTI-MODEL AI WORKSPACE", headline:"一个问题，", headlineEm:"多种思考。",
     welcomeCopy:"在同一个空间中连接不同 AI 模型。选择模型，开始你的第一次对话。",
@@ -27,7 +28,7 @@ const translations = {
   en: {
     installApp:"Install app", settings:"Settings", preferences:"PREFERENCES", settingsDescription:"API keys stay in this page's memory by default. They are saved in this browser only if you opt in. Avoid saving keys on shared devices.",
     show:"Show", hide:"Hide", rememberKeys:"Remember API keys in this browser (not recommended on shared devices)", clearKeys:"Clear keys", saveSettings:"Save settings",
-    apiNotice:"Note: model services are not connected yet. Saving keys will not enable AI replies.",
+    apiNotice:"API keys are used only for your request and are not stored by the server. Free quotas depend on each provider.",
     newChat:"New chat", workspace:"Workspace", chat:"Chat", recent:"Recent chats", frontendReady:"Frontend prototype ready", apiNotConfigured:"API not configured",
     openMenu:"Open menu", newConversation:"New chat", eyebrow:"MULTI-MODEL AI WORKSPACE", headline:"One question, ", headlineEm:"many perspectives.",
     welcomeCopy:"Connect different AI models in one workspace. Choose a model and start your first conversation.",
@@ -195,20 +196,48 @@ function newChat() {
   updateWelcome();
   $("breadcrumb").lastElementChild.textContent = "新对话";
 }
-function sendMessage() {
+async function sendMessage() {
   const text = promptBox.value.trim();
   if (!text) return;
-  const model = $("model-select").value;
-  const modelName = model === "gemini" ? "Gemini · Google" : "GLM · Zhipu AI";
-  currentConversation.push({ role: "user", text });
-  addMessage("user", text);
+  const provider = $("model-select").value;
+  const providerNames = {gemini:"Gemini · Google",glm:"GLM · Zhipu AI",openrouter:"OpenRouter · Free models"};
+  const modelName = providerNames[provider] || provider;
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem("ai-aggregation-api-keys") || "{}"); } catch {}
+  const apiKey = sessionKeys[provider] || stored[provider] || "";
+  if (!apiKey) {
+    notify(currentLanguage === "en" ? "Add this provider's API key in Settings first." : "请先在设置中填写该服务商的 API Key。");
+    $("settings-modal").hidden = false;
+    return;
+  }
+  currentConversation.push({role:"user",text});
+  addMessage("user",text);
   promptBox.value = "";
   promptBox.style.height = "auto";
   updateWelcome();
-  const reply = t("received") + " " + modelName + " API.\n\n" + t("next");
-  currentConversation.push({ role: "assistant", text: reply, model: modelName });
-  addMessage("assistant", reply, modelName);
-  notify(t("prototypeNotice"));
+  const sendButton = $("send-button");
+  sendButton.disabled = true;
+  sendButton.querySelector("span").textContent = currentLanguage === "en" ? "Sending…" : "发送中…";
+  try {
+    const response = await fetch("https://ai-aggregation.hyl120309.workers.dev/v1/chat", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({provider,apiKey,messages:currentConversation.slice(-12).map(item=>({role:item.role,content:item.text}))})
+    });
+    const data = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+    const answer = data.answer || "模型没有返回文本。";
+    currentConversation.push({role:"assistant",text:answer,model:modelName});
+    addMessage("assistant",answer,modelName);
+    saveCurrent();
+  } catch(error) {
+    const message = (currentLanguage === "en" ? "Request failed: " : "调用失败：") + (error.message || "Unknown error");
+    currentConversation.push({role:"assistant",text:message,model:modelName});
+    addMessage("assistant",message,modelName);
+    saveCurrent();
+  } finally {
+    sendButton.disabled = false;
+    sendButton.querySelector("span").textContent = t("send");
+  }
 }
 function loadHistory() {
   try {
@@ -267,9 +296,12 @@ window.addEventListener("appinstalled", () => {
 function openSettings() {
   const modal = $("settings-modal");
   const saved = localStorage.getItem("ai-aggregation-api-keys");
-  const keys = saved ? JSON.parse(saved) : {};
+  let keys = {};
+  try { keys = saved ? JSON.parse(saved) : {}; } catch {}
+  keys = { ...keys, ...sessionKeys };
   $("gemini-key").value = keys.gemini || "";
   $("glm-key").value = keys.glm || "";
+  $("openrouter-key").value = keys.openrouter || "";
   $("remember-keys").checked = Boolean(saved);
   modal.hidden = false;
 }
@@ -289,7 +321,8 @@ document.querySelectorAll("[data-toggle-key]").forEach(button => button.addEvent
   button.textContent = t(button.dataset.visible === "true" ? "hide" : "show");
 }));
 $("settings-save").addEventListener("click", () => {
-  const keys = {gemini:$("gemini-key").value.trim(),glm:$("glm-key").value.trim()};
+  const keys = {gemini:$("gemini-key").value.trim(),glm:$("glm-key").value.trim(),openrouter:$("openrouter-key").value.trim()};
+  sessionKeys = keys;
   if ($("remember-keys").checked) localStorage.setItem("ai-aggregation-api-keys",JSON.stringify(keys));
   else localStorage.removeItem("ai-aggregation-api-keys");
   closeSettings();
@@ -300,6 +333,8 @@ $("keys-clear").addEventListener("click", () => {
   localStorage.removeItem("ai-aggregation-api-keys");
   $("gemini-key").value = "";
   $("glm-key").value = "";
+  $("openrouter-key").value = "";
+  sessionKeys = {gemini:"",glm:"",openrouter:""};
   $("remember-keys").checked = false;
   notify(currentLanguage === "en" ? "Saved API keys cleared." : "已清除保存的 API Key。");
 });
