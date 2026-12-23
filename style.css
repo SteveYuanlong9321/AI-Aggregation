@@ -103,3 +103,8 @@
 .account-separator{border-top:1px solid var(--line);margin:22px 0}
 .account-logout{width:100%;margin-top:14px;padding:10px}
 @media(max-width:700px){.account-button{padding:7px 8px;font-size:10px}}
+
+/* Two-level AI provider and model picker */
+#provider-select{min-width:112px}
+#model-select{min-width:155px}
+@media(max-width:480px){.composer-toolbar{gap:6px;flex-wrap:wrap}.model-label{font-size:8px}#provider-select,#model-select{max-width:42%;min-width:0;padding:5px 16px 5px 6px}.model-state{font-size:9px}}
