@@ -129,13 +129,14 @@ function saveCurrent() {
     if (existing) {
       existing.title = title;
       existing.items = [...currentConversation];
+      existing.updatedAt = Date.now();
       conversations = [existing, ...conversations.filter(x => x.id !== activeConversationId)];
     } else {
-      conversations.unshift({ id: activeConversationId, title, items: [...currentConversation] });
+      conversations.unshift({ id: activeConversationId, title, items: [...currentConversation], updatedAt: Date.now() });
     }
   } else {
     activeConversationId = Date.now();
-    conversations.unshift({ id: activeConversationId, title, items: [...currentConversation] });
+    conversations.unshift({ id: activeConversationId, title, items: [...currentConversation], updatedAt: Date.now() });
   }
   conversations = conversations.slice(0, 30);
   persistHistory();
@@ -428,4 +429,39 @@ $("account-logout").addEventListener("click", async () => {
 });
 showAccountMode("login");
 restoreAccount();
+
+async function syncConversations() {
+  if (!authToken || !currentUser) { notify("请先登录账号再同步。"); return; }
+  const button = $("sync-conversations");
+  button.disabled = true;
+  button.textContent = "同步中…";
+  try {
+    const remote = await accountRequest("/v1/sync", null, "GET");
+    const merged = new Map();
+    for (const item of conversations) merged.set(String(item.id), item);
+    for (const item of (remote.conversations || [])) {
+      const key = String(item.id);
+      const local = merged.get(key);
+      if (!local || (Number(item.updatedAt)||0) > (Number(local.updatedAt)||0)) merged.set(key, item);
+    }
+    conversations = [...merged.values()].sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0)).slice(0,30);
+    persistHistory();
+    renderHistory();
+    const payload = conversations.map(item => ({
+      id: String(item.id),
+      title: String(item.title || "新对话").slice(0,100),
+      items: Array.isArray(item.items) ? item.items : [],
+      updatedAt: Number(item.updatedAt) || Date.now()
+    }));
+    await accountRequest("/v1/sync", {conversations:payload});
+    notify("同步完成：本地与云端记录已合并。");
+  } catch(error) {
+    notify(error.message || "同步失败，请稍后重试。");
+  } finally {
+    button.disabled = false;
+    button.textContent = "手动同步聊天记录";
+  }
+}
+$("sync-conversations").addEventListener("click", syncConversations);
+
 applyLanguage();
