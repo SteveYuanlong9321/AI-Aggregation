@@ -6,7 +6,79 @@ const toast = $("toast");
 const historyList = $("history-list");
 let conversations = [];
 let currentConversation = [];
+
 let activeConversationId = null;
+
+const translations = {
+  "zh-CN": {
+    settings:"设置", preferences:"偏好设置", settingsDescription:"API Key 默认只在当前页面内存中使用。勾选记住后才会保存在此浏览器；共享设备请勿保存。",
+    show:"显示", hide:"隐藏", rememberKeys:"在此浏览器记住 API Key（不建议在公共设备使用）", clearKeys:"清除密钥", saveSettings:"保存设置",
+    apiNotice:"注意：当前版本尚未连接模型服务。保存密钥不会自动启用 AI 回复。",
+    newChat:"新建对话", workspace:"工作空间", chat:"聊天", recent:"最近对话", frontendReady:"前端原型已就绪", apiNotConfigured:"API 尚未配置",
+    openMenu:"打开菜单", newConversation:"新对话", eyebrow:"MULTI-MODEL AI WORKSPACE", headline:"一个问题，", headlineEm:"多种思考。",
+    welcomeCopy:"在同一个空间中连接不同 AI 模型。选择模型，开始你的第一次对话。",
+    study:"学习与研究", studyDesc:"制定计划、解释复杂概念", coding:"编程与开发", codingDesc:"分析代码、排查问题", writing:"写作与表达", writingDesc:"翻译、润色、整理思路",
+    ask:"向 AI 提问……", send:"发送", privacy:"⌑ 对话请求将通过安全后端发送", disclaimer:"AI 生成的内容可能不准确，请核实重要信息。当前为早期原型，尚未连接模型 API。",
+    pending:"待配置 API", geminiPending:"Gemini API 待配置", glmPending:"GLM API 待配置",
+    user:"你", assistant:"AI 助手", deleteConfirm:"确定删除这条对话吗？此操作无法撤销。", deleted:"对话已删除",
+    received:"前端界面已经收到你的消息。当前还没有连接", next:"下一步需要在 Cloudflare Workers 中安全配置 API Key，并部署模型接口。配置完成后，这里就会显示真实模型的回答。",
+    prototypeNotice:"消息已加入原型对话；API 尚未连接。", close:"关闭", clearConfirm:"确定清除已保存的 API Key 吗？"
+  },
+  en: {
+    settings:"Settings", preferences:"PREFERENCES", settingsDescription:"API keys stay in this page's memory by default. They are saved in this browser only if you opt in. Avoid saving keys on shared devices.",
+    show:"Show", hide:"Hide", rememberKeys:"Remember API keys in this browser (not recommended on shared devices)", clearKeys:"Clear keys", saveSettings:"Save settings",
+    apiNotice:"Note: model services are not connected yet. Saving keys will not enable AI replies.",
+    newChat:"New chat", workspace:"Workspace", chat:"Chat", recent:"Recent chats", frontendReady:"Frontend prototype ready", apiNotConfigured:"API not configured",
+    openMenu:"Open menu", newConversation:"New chat", eyebrow:"MULTI-MODEL AI WORKSPACE", headline:"One question, ", headlineEm:"many perspectives.",
+    welcomeCopy:"Connect different AI models in one workspace. Choose a model and start your first conversation.",
+    study:"Learning & research", studyDesc:"Plan, learn, and explain complex ideas", coding:"Coding & development", codingDesc:"Review code and troubleshoot", writing:"Writing & communication", writingDesc:"Translate, polish, and organize ideas",
+    ask:"Ask AI anything…", send:"Send", privacy:"⌑ Requests will be sent through a secure backend", disclaimer:"AI-generated content may be inaccurate. Verify important information. This early prototype is not connected to model APIs yet.",
+    pending:"API not configured", geminiPending:"Gemini API not configured", glmPending:"GLM API not configured",
+    user:"You", assistant:"AI assistant", deleteConfirm:"Delete this conversation? This cannot be undone.", deleted:"Conversation deleted",
+    received:"The frontend received your message. It is not connected to", next:"Next, an API endpoint must be configured securely in Cloudflare Workers. Once connected, real model responses will appear here.",
+    prototypeNotice:"Message added to the prototype chat; API is not connected.", close:"Close", clearConfirm:"Clear saved API keys?"
+  }
+};
+let currentLanguage = localStorage.getItem("ai-aggregation-language") === "en" ? "en" : "zh-CN";
+function t(key) { return translations[currentLanguage][key] || translations["zh-CN"][key] || key; }
+function applyLanguage() {
+  document.documentElement.lang = currentLanguage;
+  $("language-select").value = currentLanguage;
+  const set = (selector, value) => { const el = document.querySelector(selector); if (el) el.textContent = t(value); };
+  set(".new-chat", "newChat");
+  document.querySelector(".side-label").textContent = t("workspace");
+  document.querySelector(".side-link.active").lastChild.textContent = " " + t("chat");
+  $("history-toggle").lastChild.textContent = " " + t("recent");
+  document.querySelector(".sidebar-bottom .connection span:last-child").textContent = t("frontendReady");
+  document.querySelector(".sidebar-bottom small").textContent = t("apiNotConfigured");
+  document.querySelector(".breadcrumb").firstChild.textContent = t("workspace") + " ";
+  $("breadcrumb")?.lastElementChild && ($("breadcrumb").lastElementChild.textContent = currentConversation.length ? $("breadcrumb").lastElementChild.textContent : t("newConversation"));
+  document.querySelector(".eyebrow").textContent = t("eyebrow");
+  const headline = document.querySelector(".welcome h1");
+  headline.firstChild.textContent = t("headline");
+  headline.querySelector("em").textContent = t("headlineEm");
+  document.querySelector(".welcome-copy").textContent = t("welcomeCopy");
+  const cards = document.querySelectorAll(".suggestion");
+  [["study","studyDesc"],["coding","codingDesc"],["writing","writingDesc"]].forEach((pair,i) => {
+    cards[i].querySelector("b").textContent = t(pair[0]);
+    cards[i].querySelector("small").textContent = t(pair[1]);
+  });
+  $("prompt").placeholder = t("ask");
+  document.querySelector(".send-button span").textContent = t("send");
+  document.querySelector(".privacy-note").textContent = t("privacy");
+  document.querySelector(".disclaimer").textContent = t("disclaimer");
+  $("settings-title").textContent = t("settings");
+  document.querySelector(".settings-heading .eyebrow").textContent = t("preferences");
+  document.querySelector(".settings-description").textContent = t("settingsDescription");
+  document.querySelector(".remember-key span").textContent = t("rememberKeys");
+  $("keys-clear").textContent = t("clearKeys");
+  $("settings-save").textContent = t("saveSettings");
+  document.querySelector(".settings-footnote").textContent = t("apiNotice");
+  document.querySelectorAll("[data-toggle-key]").forEach(button => button.textContent = t(button.dataset.visible === "true" ? "hide" : "show"));
+  document.querySelectorAll(".history-delete").forEach(button => button.title = t("deleteConfirm"));
+  if (!currentConversation.length) $("model-state").textContent = t("pending");
+}
+
 
 function notify(message) {
   toast.textContent = message;
@@ -22,7 +94,7 @@ function addMessage(role, text, model) {
   item.className = "message " + role;
   const avatar = document.createElement("div");
   avatar.className = "avatar";
-  if (role === "user") avatar.textContent = "你";
+  if (role === "user") avatar.textContent = t("user");
   else {
     const icon = document.createElement("img");
     icon.src = "./assets/ai-aggregation-icon.png";
@@ -35,7 +107,7 @@ function addMessage(role, text, model) {
   body.className = "message-body";
   const meta = document.createElement("div");
   meta.className = "message-meta";
-  meta.textContent = role === "user" ? "你" : (model || "AI 助手");
+  meta.textContent = role === "user" ? "你" : (model || t("assistant"));
   const content = document.createElement("div");
   content.className = "message-content";
   content.textContent = text;
@@ -70,7 +142,7 @@ function saveCurrent() {
 }
 function deleteConversation(id) {
   const selected = conversations.find(x => x.id === id);
-  if (!selected || !window.confirm("确定删除这条对话吗？此操作无法撤销。")) return;
+  if (!selected || !window.confirm(t("deleteConfirm"))) return;
   conversations = conversations.filter(x => x.id !== id);
   persistHistory();
   if (activeConversationId === id) {
@@ -81,7 +153,7 @@ function deleteConversation(id) {
     $("breadcrumb").lastElementChild.textContent = "新对话";
   }
   renderHistory();
-  notify("对话已删除");
+  notify(t("deleted"));
 }
 function renderHistory() {
   historyList.replaceChildren();
@@ -136,7 +208,7 @@ function sendMessage() {
   const reply = "前端界面已经收到你的消息。当前还没有连接 " + modelName + " API。\n\n下一步需要在 Cloudflare Workers 中安全配置 API Key，并部署模型接口。配置完成后，这里就会显示真实模型的回答。";
   currentConversation.push({ role: "assistant", text: reply, model: modelName });
   addMessage("assistant", reply, modelName);
-  notify("消息已加入原型对话；API 尚未连接。");
+  notify(t("prototypeNotice"));
 }
 function loadHistory() {
   try {
@@ -168,3 +240,44 @@ document.querySelectorAll(".suggestion").forEach(button => {
   });
 });
 loadHistory();
+
+function openSettings() {
+  const modal = $("settings-modal");
+  const saved = localStorage.getItem("ai-aggregation-api-keys");
+  const keys = saved ? JSON.parse(saved) : {};
+  $("gemini-key").value = keys.gemini || "";
+  $("glm-key").value = keys.glm || "";
+  $("remember-keys").checked = Boolean(saved);
+  modal.hidden = false;
+}
+function closeSettings() { $("settings-modal").hidden = true; }
+$("settings-open").addEventListener("click", openSettings);
+$("settings-close").addEventListener("click", closeSettings);
+$("settings-modal").addEventListener("click", event => { if (event.target === $("settings-modal")) closeSettings(); });
+$("language-select").addEventListener("change", event => {
+  currentLanguage = event.target.value === "en" ? "en" : "zh-CN";
+  localStorage.setItem("ai-aggregation-language", currentLanguage);
+  applyLanguage();
+});
+document.querySelectorAll("[data-toggle-key]").forEach(button => button.addEventListener("click", () => {
+  const input = $(button.dataset.toggleKey);
+  input.type = input.type === "password" ? "text" : "password";
+  button.dataset.visible = input.type === "text" ? "true" : "false";
+  button.textContent = t(button.dataset.visible === "true" ? "hide" : "show");
+}));
+$("settings-save").addEventListener("click", () => {
+  const keys = {gemini:$("gemini-key").value.trim(),glm:$("glm-key").value.trim()};
+  if ($("remember-keys").checked) localStorage.setItem("ai-aggregation-api-keys",JSON.stringify(keys));
+  else localStorage.removeItem("ai-aggregation-api-keys");
+  closeSettings();
+  notify(currentLanguage === "en" ? "Settings saved in this browser." : "设置已保存到此浏览器。");
+});
+$("keys-clear").addEventListener("click", () => {
+  if (!window.confirm(t("clearConfirm"))) return;
+  localStorage.removeItem("ai-aggregation-api-keys");
+  $("gemini-key").value = "";
+  $("glm-key").value = "";
+  $("remember-keys").checked = false;
+  notify(currentLanguage === "en" ? "Saved API keys cleared." : "已清除保存的 API Key。");
+});
+applyLanguage();
