@@ -6,6 +6,7 @@ const toast = $("toast");
 const historyList = $("history-list");
 let conversations = [];
 let currentConversation = [];
+let activeConversationId = null;
 
 function notify(message) {
   toast.textContent = message;
@@ -35,37 +36,80 @@ function addMessage(role, text, model) {
   messages.append(item);
   return content;
 }
+function persistHistory() {
+  localStorage.setItem("ai-aggregation-history", JSON.stringify(conversations.slice(0, 30)));
+}
 function saveCurrent() {
   if (!currentConversation.length) return;
   const first = currentConversation.find(x => x.role === "user");
   const title = (first?.text || "新对话").slice(0, 30);
-  const id = Date.now();
-  conversations.unshift({ id, title, items: [...currentConversation] });
-  localStorage.setItem("ai-aggregation-history", JSON.stringify(conversations.slice(0, 30)));
+  if (activeConversationId !== null) {
+    const existing = conversations.find(x => x.id === activeConversationId);
+    if (existing) {
+      existing.title = title;
+      existing.items = [...currentConversation];
+      conversations = [existing, ...conversations.filter(x => x.id !== activeConversationId)];
+    } else {
+      conversations.unshift({ id: activeConversationId, title, items: [...currentConversation] });
+    }
+  } else {
+    activeConversationId = Date.now();
+    conversations.unshift({ id: activeConversationId, title, items: [...currentConversation] });
+  }
+  conversations = conversations.slice(0, 30);
+  persistHistory();
   renderHistory();
+}
+function deleteConversation(id) {
+  const selected = conversations.find(x => x.id === id);
+  if (!selected || !window.confirm("确定删除这条对话吗？此操作无法撤销。")) return;
+  conversations = conversations.filter(x => x.id !== id);
+  persistHistory();
+  if (activeConversationId === id) {
+    activeConversationId = null;
+    currentConversation = [];
+    messages.replaceChildren();
+    updateWelcome();
+    $("breadcrumb").lastElementChild.textContent = "新对话";
+  }
+  renderHistory();
+  notify("对话已删除");
 }
 function renderHistory() {
   historyList.replaceChildren();
   conversations.slice(0, 12).forEach((conversation) => {
+    const row = document.createElement("div");
+    row.className = "history-row";
     const button = document.createElement("button");
     button.className = "history-item";
     button.textContent = conversation.title;
     button.title = conversation.title;
     button.addEventListener("click", () => loadConversation(conversation.id));
-    historyList.append(button);
+    const remove = document.createElement("button");
+    remove.className = "history-delete";
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.title = "删除这条对话";
+    remove.setAttribute("aria-label", "删除对话：" + conversation.title);
+    remove.addEventListener("click", () => deleteConversation(conversation.id));
+    row.append(button, remove);
+    historyList.append(row);
   });
 }
 function loadConversation(id) {
   const selected = conversations.find(x => x.id === id);
   if (!selected) return;
+  activeConversationId = id;
   currentConversation = [...selected.items];
   messages.replaceChildren();
   currentConversation.forEach(item => addMessage(item.role, item.text, item.model));
   updateWelcome();
+  $("breadcrumb").lastElementChild.textContent = selected.title;
   $("sidebar").classList.remove("open");
 }
 function newChat() {
   if (currentConversation.length) saveCurrent();
+  activeConversationId = null;
   currentConversation = [];
   messages.replaceChildren();
   updateWelcome();
