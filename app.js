@@ -248,6 +248,13 @@ function loadHistory() {
 }
 $("send-button").addEventListener("click", sendMessage);
 $("new-chat").addEventListener("click", newChat);
+$("history-toggle").addEventListener("click", () => {
+  if (!historyList.children.length) {
+    notify(currentLanguage === "en" ? "No recent conversations yet." : "还没有最近对话。");
+    return;
+  }
+  historyList.hidden = !historyList.hidden;
+});
 $("model-select").addEventListener("change", (event) => {
   $("model-state").textContent = event.target.value === "gemini" ? "Gemini 4 Hydrogen" : "GLM-4.7-Flash";
 });
