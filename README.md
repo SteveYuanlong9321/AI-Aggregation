@@ -8,7 +8,7 @@
 
 | 服务商 | 模型 | Model ID | 状态 |
 | --- | --- | --- | --- |
-| Google | Gemini 4 Hydrogen | `gemini-4-hydrogen` | 已接入 |
+| Google | Gemini 4 Hydrogen、Gemini 4 Helium | `gemini-4-hydrogen` `gemini-4-helium` | 已接入 |
 | 智谱 AI | GLM-4.7-Flash | `glm-4.7-flash` | 已接入 |
 
 模型可用性、免费额度、速率限制及价格以服务商官方最新政策为准。免费层通常有调用频率或用量限制，不代表无限量免费。
