@@ -11,7 +11,7 @@ let activeConversationId = null;
 
 const translations = {
   "zh-CN": {
-    settings:"设置", preferences:"偏好设置", settingsDescription:"API Key 默认只在当前页面内存中使用。勾选记住后才会保存在此浏览器；共享设备请勿保存。",
+    installApp:"下载应用", settings:"设置", preferences:"偏好设置", settingsDescription:"API Key 默认只在当前页面内存中使用。勾选记住后才会保存在此浏览器；共享设备请勿保存。",
     show:"显示", hide:"隐藏", rememberKeys:"在此浏览器记住 API Key（不建议在公共设备使用）", clearKeys:"清除密钥", saveSettings:"保存设置",
     apiNotice:"注意：当前版本尚未连接模型服务。保存密钥不会自动启用 AI 回复。",
     newChat:"新建对话", workspace:"工作空间", chat:"聊天", recent:"最近对话", frontendReady:"前端原型已就绪", apiNotConfigured:"API 尚未配置",
@@ -25,7 +25,7 @@ const translations = {
     prototypeNotice:"消息已加入原型对话；API 尚未连接。", close:"关闭", clearConfirm:"确定清除已保存的 API Key 吗？"
   },
   en: {
-    settings:"Settings", preferences:"PREFERENCES", settingsDescription:"API keys stay in this page's memory by default. They are saved in this browser only if you opt in. Avoid saving keys on shared devices.",
+    installApp:"Install app", settings:"Settings", preferences:"PREFERENCES", settingsDescription:"API keys stay in this page's memory by default. They are saved in this browser only if you opt in. Avoid saving keys on shared devices.",
     show:"Show", hide:"Hide", rememberKeys:"Remember API keys in this browser (not recommended on shared devices)", clearKeys:"Clear keys", saveSettings:"Save settings",
     apiNotice:"Note: model services are not connected yet. Saving keys will not enable AI replies.",
     newChat:"New chat", workspace:"Workspace", chat:"Chat", recent:"Recent chats", frontendReady:"Frontend prototype ready", apiNotConfigured:"API not configured",
@@ -240,6 +240,29 @@ document.querySelectorAll(".suggestion").forEach(button => {
   });
 });
 loadHistory();
+
+let deferredInstallPrompt = null;
+const installButton = $("install-app");
+const isStandaloneApp = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+if (isStandaloneApp) {
+  installButton.hidden = true;
+}
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (!isStandaloneApp) installButton.hidden = false;
+});
+installButton.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  installButton.hidden = true;
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  installButton.hidden = true;
+});
 
 function openSettings() {
   const modal = $("settings-modal");
