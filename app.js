@@ -5,7 +5,7 @@ const welcome = $("welcome");
 const toast = $("toast");
 const historyList = $("history-list");
 let conversations = [];
-let sessionKeys = {gemini:"",glm:"",openrouter:""};
+let sessionKeys = {gemini:"",glm:""};
 let currentConversation = [];
 
 let activeConversationId = null;
@@ -200,7 +200,7 @@ async function sendMessage() {
   const text = promptBox.value.trim();
   if (!text) return;
   const provider = $("model-select").value;
-  const providerNames = {gemini:"Gemini · Google",glm:"GLM · Zhipu AI",openrouter:"OpenRouter · Free models"};
+  const providerNames = {gemini:"Gemini 3.5 Flash-Lite",glm:"GLM-4.7-Flash"};
   const modelName = providerNames[provider] || provider;
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem("ai-aggregation-api-keys") || "{}"); } catch {}
@@ -221,7 +221,7 @@ async function sendMessage() {
   try {
     const response = await fetch("https://ai-aggregation.hyl120309.workers.dev/v1/chat", {
       method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({provider,apiKey,messages:currentConversation.slice(-12).map(item=>({role:item.role,content:item.text}))})
+      body:JSON.stringify({provider,apiKey,messages:currentConversation.map(item=>({role:item.role,content:item.text}))})
     });
     const data = await response.json().catch(()=>({}));
     if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
@@ -249,7 +249,7 @@ function loadHistory() {
 $("send-button").addEventListener("click", sendMessage);
 $("new-chat").addEventListener("click", newChat);
 $("model-select").addEventListener("change", (event) => {
-  $("model-state").textContent = event.target.value === "gemini" ? t("geminiPending") : t("glmPending");
+  $("model-state").textContent = event.target.value === "gemini" ? "Gemini 3.5 Flash-Lite" : "GLM-4.7-Flash";
 });
 $("menu-toggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 promptBox.addEventListener("input", () => {
@@ -301,7 +301,6 @@ function openSettings() {
   keys = { ...keys, ...sessionKeys };
   $("gemini-key").value = keys.gemini || "";
   $("glm-key").value = keys.glm || "";
-  $("openrouter-key").value = keys.openrouter || "";
   $("remember-keys").checked = Boolean(saved);
   modal.hidden = false;
 }
@@ -321,7 +320,7 @@ document.querySelectorAll("[data-toggle-key]").forEach(button => button.addEvent
   button.textContent = t(button.dataset.visible === "true" ? "hide" : "show");
 }));
 $("settings-save").addEventListener("click", () => {
-  const keys = {gemini:$("gemini-key").value.trim(),glm:$("glm-key").value.trim(),openrouter:$("openrouter-key").value.trim()};
+  const keys = {gemini:$("gemini-key").value.trim(),glm:$("glm-key").value.trim()};
   sessionKeys = keys;
   if ($("remember-keys").checked) localStorage.setItem("ai-aggregation-api-keys",JSON.stringify(keys));
   else localStorage.removeItem("ai-aggregation-api-keys");
@@ -333,8 +332,7 @@ $("keys-clear").addEventListener("click", () => {
   localStorage.removeItem("ai-aggregation-api-keys");
   $("gemini-key").value = "";
   $("glm-key").value = "";
-  $("openrouter-key").value = "";
-  sessionKeys = {gemini:"",glm:"",openrouter:""};
+  sessionKeys = {gemini:"",glm:""};
   $("remember-keys").checked = false;
   notify(currentLanguage === "en" ? "Saved API keys cleared." : "已清除保存的 API Key。");
 });
