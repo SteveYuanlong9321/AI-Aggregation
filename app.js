@@ -265,12 +265,12 @@ const MODEL_OPTIONS = {
     ["gemini-3.1-flash-lite","Gemini 3.1 Flash-Lite"]
   ],
   glm:[
+    ["glm-4.7-flash","GLM-4.7 Flash"],
     ["glm-5.4","GLM-5.4"],
     ["glm-5.3","GLM-5.3"],
     ["glm-5.3-flash","GLM-5.3 Flash"],
     ["glm-5.2","GLM-5.2"],
-    ["glm-5.1","GLM-5.1"],
-    ["glm-4.7-flash","GLM-4.7 Flash"]
+    ["glm-5.1","GLM-5.1"]
   ],
   gpt:[
     ["gpt-6.3-astra","GPT-6.3 Astra"],
