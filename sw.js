@@ -1,5 +1,5 @@
-const CACHE_NAME = "ai-aggregation-shell-v2";
-const APP_FILES = ["./", "./index.html", "./style.css", "./app.js", "./Icon.png"];
+const CACHE_NAME = "ai-aggregation-shell-v3";
+const APP_FILES = ["./", "./index.html", "./manifest.json", "./style.css", "./app.js", "./Icon.png", "./icon-192.svg", "./icon-512.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
