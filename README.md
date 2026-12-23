@@ -18,7 +18,7 @@
 
 ### Google Gemini 模型 ID
 
-Gemini 的默认选中模型为 **Gemini 4 Hydrogen**（`gemini-4-hydrogen`）。
+Gemini 的默认选中模型为 **Gemini 4 Hydrogen**（`gemini-4-hydrogen`）；GLM 的默认选中模型为 **GLM-4.7 Flash**（`glm-4.7-flash`）。
 
 | 界面名称 | 官方 Model ID |
 | --- | --- |
