@@ -90,3 +90,16 @@
 .install-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .install-button[hidden]{display:none}
 @media(max-width:700px){.install-button{padding:7px 9px;font-size:10px}}
+
+.account-button{border:1px solid #8275df;background:#28243d;color:#e5e0ff;border-radius:9px;padding:8px 11px;font-size:11px;cursor:pointer}
+.account-button:hover{border-color:#b2a6ff}
+.account-input{display:block;width:100%;background:#111622;border:1px solid #ffffff18;border-radius:9px;padding:11px 12px;color:#edf0f8;outline:none;font-size:12px}
+.account-input:focus{border-color:#8f82d5}
+.account-tabs{display:flex;gap:8px;margin:8px 0 16px}
+.account-tabs button{flex:1;border:1px solid var(--line);border-radius:8px;background:#202637;color:#aeb7c7;padding:9px;cursor:pointer}
+.account-tabs button.active{background:#302b4b;border-color:#8275df;color:#eeeaff}
+.account-submit{width:100%;margin-top:18px}
+.account-status{color:#aab3c2;font-size:12px}
+.account-separator{border-top:1px solid var(--line);margin:22px 0}
+.account-logout{width:100%;margin-top:14px;padding:10px}
+@media(max-width:700px){.account-button{padding:7px 8px;font-size:10px}}
