@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="AI Aggregation — 多模型 AI 统一工作空间">
+  <title>AI Aggregation</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div><strong>AI Aggregation</strong><small>One space. Many minds.</small></div>
+      </div>
+      <button class="new-chat" id="new-chat"><span>＋</span> 新建对话</button>
+      <div class="side-label">工作空间</div>
+      <button class="side-link active"><span>▤</span> 聊天</button>
+      <button class="side-link" id="history-toggle"><span>◷</span> 最近对话</button>
+      <div class="history-list" id="history-list"></div>
+      <div class="sidebar-bottom">
+        <div class="connection"><span class="status-dot"></span><span>前端原型已就绪</span></div>
+        <small>API 尚未配置</small>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menu-toggle" aria-label="打开菜单">☰</button>
+        <div class="breadcrumb">工作空间 <span>/</span> <strong>新对话</strong></div>
+        <div class="top-actions"><span class="prototype-tag">EARLY ACCESS</span></div>
+      </header>
+
+      <section class="chat-area" id="chat-area">
+        <div class="welcome" id="welcome">
+          <div class="welcome-orb"><span>✳</span></div>
+          <p class="eyebrow">MULTI-MODEL AI WORKSPACE</p>
+          <h1>一个问题，<em>多种思考。</em></h1>
+          <p class="welcome-copy">在同一个空间中连接不同 AI 模型。选择模型，开始你的第一次对话。</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="帮我制定一个高效的学习计划。"><span>✧</span><b>学习与研究</b><small>制定计划、解释复杂概念</small></button>
+            <button class="suggestion" data-prompt="请帮我检查并优化这段代码。"><span>⌘</span><b>编程与开发</b><small>分析代码、排查问题</small></button>
+            <button class="suggestion" data-prompt="请帮我把这段文字润色得更自然。"><span>✎</span><b>写作与表达</b><small>翻译、润色、整理思路</small></button>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+      </section>
+
+      <section class="composer-wrap">
+        <div class="composer">
+          <div class="composer-toolbar">
+            <label class="model-label" for="model-select">MODEL</label>
+            <select id="model-select" aria-label="选择 AI 模型">
+              <option value="gemini">Gemini · Google</option>
+              <option value="glm">GLM · Zhipu AI</option>
+            </select>
+            <span class="model-state" id="model-state">待配置 API</span>
+          </div>
+          <textarea id="prompt" rows="1" placeholder="向 AI 提问……" aria-label="输入消息"></textarea>
+          <div class="composer-bottom">
+            <span class="privacy-note">⌑ 对话请求将通过安全后端发送</span>
+            <button class="send-button" id="send-button" aria-label="发送消息"><span>发送</span><b>↑</b></button>
+          </div>
+        </div>
+        <p class="disclaimer">AI 生成的内容可能不准确，请核实重要信息。当前为早期原型，尚未连接模型 API。</p>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
