@@ -112,3 +112,24 @@
 /* Keep account feedback visible above the modal backdrop */
 .toast{z-index:50}
 .account-feedback{min-height:18px;margin:10px 0 0;color:#f0c987;font-size:12px;line-height:1.5}
+
+
+/* Larger provider/model dropdown controls and menu text */
+.composer select {
+  min-height: 36px;
+  padding: 8px 28px 8px 10px;
+  font-size: 13px;
+}
+.composer select option {
+  font-size: 14px;
+  padding: 8px 10px;
+}
+@media(max-width:480px) {
+  #provider-select,#model-select {
+    padding: 7px 18px 7px 8px;
+    font-size: 12px;
+  }
+  .composer select option {
+    font-size: 13px;
+  }
+}
