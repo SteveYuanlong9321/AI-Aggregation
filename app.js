@@ -200,7 +200,7 @@ async function sendMessage() {
   const text = promptBox.value.trim();
   if (!text) return;
   const provider = $("model-select").value;
-  const providerNames = {gemini:"Gemini 3.5 Flash-Lite",glm:"GLM-4.7-Flash"};
+  const providerNames = {gemini:"Gemini 4 Hydrogen",glm:"GLM-4.7-Flash"};
   const modelName = providerNames[provider] || provider;
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem("ai-aggregation-api-keys") || "{}"); } catch {}
@@ -249,7 +249,7 @@ function loadHistory() {
 $("send-button").addEventListener("click", sendMessage);
 $("new-chat").addEventListener("click", newChat);
 $("model-select").addEventListener("change", (event) => {
-  $("model-state").textContent = event.target.value === "gemini" ? "Gemini 3.5 Flash-Lite" : "GLM-4.7-Flash";
+  $("model-state").textContent = event.target.value === "gemini" ? "Gemini 4 Hydrogen" : "GLM-4.7-Flash";
 });
 $("menu-toggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 promptBox.addEventListener("input", () => {
