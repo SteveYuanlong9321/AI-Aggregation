@@ -18,10 +18,12 @@
 
 ### Google Gemini 模型 ID
 
+Gemini 的默认选中模型为 **Gemini 4 Hydrogen**（`gemini-4-hydrogen`）。
+
 | 界面名称 | 官方 Model ID |
 | --- | --- |
+| Gemini 4 Hydrogen（默认） | `gemini-4-hydrogen` |
 | Gemini 4 Helium | `gemini-helium` |
-| Gemini 4 Hydrogen | `gemini-4-hydrogen` |
 | Gemini 4 Neon | `gemini-4-neon` |
 | Gemini 4 Carbon | `gemini-4-carbon` |
 | Gemini 4 Argon | `gemini-4-argon` |
