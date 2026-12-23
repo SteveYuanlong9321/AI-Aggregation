@@ -318,7 +318,92 @@ $("settings-modal").addEventListener("click", event => { if (event.target === $(
 $("language-select").addEventListener("change", event => {
   currentLanguage = event.target.value === "en" ? "en" : "zh-CN";
   localStorage.setItem("ai-aggregation-language", currentLanguage);
-  applyLanguage();
+  
+const ACCOUNT_API = "https://ai-aggregation.hyl120309.workers.dev";
+let authToken = localStorage.getItem("ai-aggregation-session") || "";
+let currentUser = null;
+let accountMode = "login";
+async function accountRequest(path, body, method="POST") {
+  const headers = {"Content-Type":"application/json"};
+  if (authToken) headers.Authorization = "Bearer " + authToken;
+  const response = await fetch(ACCOUNT_API + path, {method,headers, ...(body ? {body:JSON.stringify(body)} : {})});
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
+  return data;
+}
+function showAccountMode(mode) {
+  accountMode = mode;
+  $("account-login-tab").classList.toggle("active", mode==="login");
+  $("account-register-tab").classList.toggle("active", mode==="register");
+  $("account-nickname-wrap").hidden = mode!=="register";
+  $("account-submit").textContent = mode==="login" ? "登录" : "创建账号";
+  $("account-password").autocomplete = mode==="login" ? "current-password" : "new-password";
+}
+function renderAccount() {
+  const button = $("account-open");
+  if (currentUser) {
+    button.textContent = currentUser.nickname || currentUser.username;
+    $("account-auth-view").hidden = true;
+    $("account-profile-view").hidden = false;
+    $("account-username-label").textContent = currentUser.username;
+    $("profile-nickname").value = currentUser.nickname || "";
+  } else {
+    button.textContent = "登录 / 注册";
+    $("account-auth-view").hidden = false;
+    $("account-profile-view").hidden = true;
+  }
+}
+async function restoreAccount() {
+  if (!authToken) { renderAccount(); return; }
+  try {
+    const data = await accountRequest("/v1/auth/me", null, "GET");
+    currentUser = data.user;
+  } catch {
+    authToken = "";
+    currentUser = null;
+    localStorage.removeItem("ai-aggregation-session");
+  }
+  renderAccount();
+}
+$("account-open").addEventListener("click", () => { renderAccount(); $("account-modal").hidden = false; });
+$("account-close").addEventListener("click", () => $("account-modal").hidden = true);
+$("account-modal").addEventListener("click", event => { if(event.target === $("account-modal")) $("account-modal").hidden = true; });
+$("account-login-tab").addEventListener("click", () => showAccountMode("login"));
+$("account-register-tab").addEventListener("click", () => showAccountMode("register"));
+$("account-submit").addEventListener("click", async () => {
+  const username = $("account-username").value.trim();
+  const password = $("account-password").value;
+  const nickname = $("account-nickname").value.trim();
+  if (!username || !password) { notify("请填写用户名和密码。"); return; }
+  $("account-submit").disabled = true;
+  try {
+    const data = await accountRequest(accountMode==="login" ? "/v1/auth/login" : "/v1/auth/register", {username,password,nickname});
+    authToken = data.token;
+    currentUser = data.user;
+    localStorage.setItem("ai-aggregation-session", authToken);
+    renderAccount();
+    $("account-modal").hidden = true;
+    $("account-password").value = "";
+    notify(accountMode==="login" ? "登录成功。" : "账号创建成功。");
+  } catch(error) { notify(error.message || "账号操作失败。"); }
+  finally { $("account-submit").disabled = false; }
+});
+$("profile-save").addEventListener("click", async () => {
+  try { const data=await accountRequest("/v1/auth/profile",{nickname:$("profile-nickname").value.trim()}); currentUser=data.user; renderAccount(); notify("昵称已更新。"); }
+  catch(error){notify(error.message||"保存失败。");}
+});
+$("password-save").addEventListener("click", async () => {
+  try { await accountRequest("/v1/auth/password",{currentPassword:$("current-password").value,newPassword:$("new-password").value}); $("current-password").value="";$("new-password").value="";notify("密码已修改，其他设备的登录状态已撤销。"); }
+  catch(error){notify(error.message||"修改密码失败。");}
+});
+$("account-logout").addEventListener("click", async () => {
+  try { await accountRequest("/v1/auth/logout",{}); } catch {}
+  authToken="";currentUser=null;localStorage.removeItem("ai-aggregation-session");renderAccount();$("account-modal").hidden=true;notify("已退出登录。");
+});
+showAccountMode("login");
+restoreAccount();
+
+applyLanguage();
 });
 document.querySelectorAll("[data-toggle-key]").forEach(button => button.addEventListener("click", () => {
   const input = $(button.dataset.toggleKey);
