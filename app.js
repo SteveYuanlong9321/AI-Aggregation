@@ -253,6 +253,10 @@ $("history-toggle").addEventListener("click", () => {
 });
 const MODEL_OPTIONS = {
   gemini:[
+    ["gemini-helium","Gemini 4 Helium"],
+    ["gemini-4-hydrogen","Gemini 4 Hydrogen"],
+    ["gemini-4-neon","Gemini 4 Neon"],
+    ["gemini-4-carbon","Gemini 4 Carbon"],
     ["gemini-4-argon","Gemini 4 Argon"],
     ["gemini-3.8-flash","Gemini 3.8 Flash"],
     ["gemini-3.5-flash","Gemini 3.5 Flash"],
