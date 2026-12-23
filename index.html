@@ -57,7 +57,7 @@
             <label class="model-label" for="model-select">MODEL</label>
             <select id="model-select" aria-label="选择 AI 模型">
               <option value="gemini">Gemini · Google</option>
-              <option value="glm">GLM · Zhipu AI</option>\n              <option value="openrouter">Free models · OpenRouter</option>
+              <option value="glm">GLM · Zhipu AI</option>
             </select>
             <span class="model-state" id="model-state">待配置 API</span>
           </div>
@@ -67,7 +67,7 @@
             <button class="send-button" id="send-button" aria-label="发送消息"><span>发送</span><b>↑</b></button>
           </div>
         </div>
-        <p class="disclaimer">AI 生成的内容可能不准确，请核实重要信息。当前为早期原型，尚未连接模型 API。</p>
+        <p class="disclaimer">AI 生成的内容可能不准确，请核实重要信息。可选择 Gemini 或 GLM 开始对话。</p>
       </section>
     </main>
   </div>
@@ -80,7 +80,7 @@
       <div class="key-field"><input id="gemini-key" type="password" autocomplete="off" placeholder="Paste your Gemini API key"><button type="button" data-toggle-key="gemini-key" data-i18n="show">显示</button></div>
       <label class="settings-label" for="glm-key">GLM API Key</label>
       <div class="key-field"><input id="glm-key" type="password" autocomplete="off" placeholder="Paste your GLM API key"><button type="button" data-toggle-key="glm-key" data-i18n="show">显示</button></div>
-      <label class="settings-label" for="openrouter-key">OpenRouter API Key（免费模型备用）</label>\n      <div class="key-field"><input id="openrouter-key" type="password" autocomplete="off" placeholder="Paste your OpenRouter API key"><button type="button" data-toggle-key="openrouter-key" data-i18n="show">显示</button></div>\n      <label class="remember-key"><input id="remember-keys" type="checkbox"><span data-i18n="rememberKeys">在此浏览器记住 API Key（不建议在公共设备使用）</span></label>
+      <label class="remember-key"><input id="remember-keys" type="checkbox"><span data-i18n="rememberKeys">在此浏览器记住 API Key（不建议在公共设备使用）</span></label>
       <div class="settings-actions"><button class="text-button" id="keys-clear" type="button" data-i18n="clearKeys">清除密钥</button><button class="primary-button" id="settings-save" type="button" data-i18n="saveSettings">保存设置</button></div>
       <p class="settings-footnote" data-i18n="apiNotice">注意：当前版本尚未连接模型服务。保存密钥不会自动启用 AI 回复。</p>
     </section>
