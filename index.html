@@ -54,10 +54,15 @@
       <section class="composer-wrap">
         <div class="composer">
           <div class="composer-toolbar">
+            <label class="model-label" for="provider-select">AI</label>
+            <select id="provider-select" aria-label="选择 AI 服务商">
+              <option value="gemini">Gemini · Google</option>
+              <option value="glm">GLM · Zhipu AI</option>
+            </select>
             <label class="model-label" for="model-select">MODEL</label>
-            <select id="model-select" aria-label="选择 AI 模型">
-              <option value="gemini">Gemini 4 Hydrogen · Google</option>
-              <option value="glm">GLM-4.7-Flash · Zhipu AI</option>
+            <select id="model-select" aria-label="选择模型">
+              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
+              <option value="gemini-helium">Gemini 4 Helium</option>
             </select>
             <span class="model-state" id="model-state">待配置 API</span>
           </div>
