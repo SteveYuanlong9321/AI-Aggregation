@@ -206,15 +206,6 @@ async function sendMessage() {
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem("ai-aggregation-api-keys") || "{}"); } catch {}
   const apiKey = sessionKeys[provider] || stored[provider] || "";
-  if (!apiKey) {
-    notify(currentLanguage === "en" ? "Add this provider's API key in Settings first." : "请先在设置中填写该 AI 的 API Key。");
-    let savedKeys = {};
-    try { savedKeys = JSON.parse(localStorage.getItem("ai-aggregation-api-keys") || "{}"); } catch {}
-    $("key-provider-select").value = provider;
-    $("provider-api-key").value = sessionKeys[provider] || savedKeys[provider] || "";
-    $("settings-modal").hidden = false;
-    return;
-  }
   currentConversation.push({role:"user",text});
   addMessage("user",text);
   promptBox.value = "";
@@ -235,7 +226,7 @@ async function sendMessage() {
     addMessage("assistant",answer,modelName);
     saveCurrent();
   } catch(error) {
-    const message = (currentLanguage === "en" ? "Request failed: " : "调用失败：") + (error.message || "Unknown error");
+    const message = currentLanguage === "en" ? "Something went wrong with the API. Check the API key, account balance, or try again later." : "API 出了点问题，请检查 API Key、账户余额或稍后重试。";
     currentConversation.push({role:"assistant",text:message,model:modelName});
     addMessage("assistant",message,modelName);
     saveCurrent();
@@ -261,13 +252,69 @@ $("history-toggle").addEventListener("click", () => {
   historyList.hidden = !historyList.hidden;
 });
 const MODEL_OPTIONS = {
-  gemini:[["gemini-3.8-flash","Gemini 3.8 Flash"],["gemini-3.1-pro-preview","Gemini 3.1 Pro"],["gemini-3.5-flash-lite","Gemini 3.5 Flash-Lite"]],
-  glm:[["glm-5.4","GLM-5.4"],["glm-5.3-flash","GLM-5.3 Flash"],["glm-4.7-flash","GLM-4.7 Flash"]],
-  gpt:[["gpt-6.3-astra","GPT-6.3 Astra"],["gpt-6.2-sol","GPT-6.2 Sol"],["gpt-6.1-terra","GPT-6.1 Terra"],["gpt-6-luna","GPT-6 Luna"]],
-  deepseek:[["deepseek-v4-pro","DeepSeek V4 Pro"],["deepseek-flash","DeepSeek V4.1 Flash"]],
-  claude:[["claude-opus-5-5","Claude Opus 5.5"],["claude-sonnet-5-5","Claude Sonnet 5.5"],["claude-haiku-5-5","Claude Haiku 5.5"]],
-  qwen:[["qwen3.8-max","Qwen 3.8 Max"],["qwen3.8-flash","Qwen 3.8 Flash"],["qwen3.7-plus","Qwen 3.7 Plus"]],
-  kimi:[["kimi-k3.1-pro","Kimi K3.1 Pro"],["kimi-k3.1-pro-highspeed","Kimi K3.1 Pro Highspeed"],["kimi-k3","Kimi K3"]]
+  gemini:[
+    ["gemini-4-argon","Gemini 4 Argon"],
+    ["gemini-3.8-flash","Gemini 3.8 Flash"],
+    ["gemini-3.5-flash","Gemini 3.5 Flash"],
+    ["gemini-3.5-flash-lite","Gemini 3.5 Flash-Lite"],
+    ["gemini-3.1-pro-preview","Gemini 3.1 Pro"],
+    ["gemini-3.1-flash-lite","Gemini 3.1 Flash-Lite"]
+  ],
+  glm:[
+    ["glm-5.4","GLM-5.4"],
+    ["glm-5.3","GLM-5.3"],
+    ["glm-5.3-flash","GLM-5.3 Flash"],
+    ["glm-5.2","GLM-5.2"],
+    ["glm-5.1","GLM-5.1"],
+    ["glm-4.7-flash","GLM-4.7 Flash"]
+  ],
+  gpt:[
+    ["gpt-6.3-astra","GPT-6.3 Astra"],
+    ["gpt-6.2-astra","GPT-6.2 Astra"],
+    ["gpt-6.2-sol","GPT-6.2 Sol"],
+    ["gpt-6.1-terra","GPT-6.1 Terra"],
+    ["gpt-6-luna","GPT-6 Luna"],
+    ["gpt-5.6-sol","GPT-5.6 Sol"],
+    ["gpt-5.6-terra","GPT-5.6 Terra"],
+    ["gpt-5.6-luna","GPT-5.6 Luna"],
+    ["gpt-5.5","GPT-5.5"],
+    ["gpt-5.4","GPT-5.4"],
+    ["gpt-5.4-pro","GPT-5.4 Pro"],
+    ["gpt-5.4-mini","GPT-5.4 mini"]
+  ],
+  deepseek:[
+    ["deepseek-v4-pro","DeepSeek V4 Pro"],
+    ["deepseek-flash","DeepSeek V4.1 Flash"]
+  ],
+  claude:[
+    ["claude-opus-5-6","Claude Opus 5.6"],
+    ["claude-fable-5-2","Claude Fable 5.2"],
+    ["claude-mythos-5-2","Claude Mythos 5.2"],
+    ["claude-opus-5-5","Claude Opus 5.5"],
+    ["claude-opus-5","Claude Opus 5"],
+    ["claude-sonnet-5-6","Claude Sonnet 5.6"],
+    ["claude-sonnet-5-5","Claude Sonnet 5.5"],
+    ["claude-sonnet-5","Claude Sonnet 5"],
+    ["claude-haiku-5-5","Claude Haiku 5.5"]
+  ],
+  qwen:[
+    ["qwen4-max","Qwen4 Max"],
+    ["qwen3.8-max","Qwen 3.8 Max"],
+    ["qwen3.8-flash","Qwen 3.8 Flash"],
+    ["qwen3.7-max","Qwen 3.7 Max"],
+    ["qwen3.7-plus","Qwen 3.7 Plus"],
+    ["qwen3.7-flash","Qwen 3.7 Flash"],
+    ["qwen3.6-plus","Qwen 3.6 Plus"],
+    ["qwen3.6-flash","Qwen 3.6 Flash"],
+    ["qwen3.5-plus","Qwen 3.5 Plus"],
+    ["qwen3.5-flash","Qwen 3.5 Flash"],
+    ["qwen3-coder-flash","Qwen3 Coder Flash"]
+  ],
+  kimi:[
+    ["kimi-k3.1-pro","Kimi K3.1 Pro"],
+    ["kimi-k3.1-pro-highspeed","Kimi K3.1 Pro Highspeed"],
+    ["kimi-k3","Kimi K3"]
+  ]
 };
 function updateModelChoices() {
   const provider = $("provider-select").value;
