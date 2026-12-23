@@ -207,7 +207,11 @@ async function sendMessage() {
   try { stored = JSON.parse(localStorage.getItem("ai-aggregation-api-keys") || "{}"); } catch {}
   const apiKey = sessionKeys[provider] || stored[provider] || "";
   if (!apiKey) {
-    notify(currentLanguage === "en" ? "Add this provider's API key in Settings first." : "请先在设置中填写该服务商的 API Key。");
+    notify(currentLanguage === "en" ? "Add this provider's API key in Settings first." : "请先在设置中填写该 AI 的 API Key。");
+    let savedKeys = {};
+    try { savedKeys = JSON.parse(localStorage.getItem("ai-aggregation-api-keys") || "{}"); } catch {}
+    $("key-provider-select").value = provider;
+    $("provider-api-key").value = sessionKeys[provider] || savedKeys[provider] || "";
     $("settings-modal").hidden = false;
     return;
   }
