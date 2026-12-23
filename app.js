@@ -205,7 +205,7 @@ function sendMessage() {
   promptBox.value = "";
   promptBox.style.height = "auto";
   updateWelcome();
-  const reply = "前端界面已经收到你的消息。当前还没有连接 " + modelName + " API。\n\n下一步需要在 Cloudflare Workers 中安全配置 API Key，并部署模型接口。配置完成后，这里就会显示真实模型的回答。";
+  const reply = t("received") + " " + modelName + " API.\n\n" + t("next");
   currentConversation.push({ role: "assistant", text: reply, model: modelName });
   addMessage("assistant", reply, modelName);
   notify(t("prototypeNotice"));
@@ -220,7 +220,7 @@ function loadHistory() {
 $("send-button").addEventListener("click", sendMessage);
 $("new-chat").addEventListener("click", newChat);
 $("model-select").addEventListener("change", (event) => {
-  $("model-state").textContent = event.target.value === "gemini" ? "Gemini API 待配置" : "GLM API 待配置";
+  $("model-state").textContent = event.target.value === "gemini" ? t("geminiPending") : t("glmPending");
 });
 $("menu-toggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 promptBox.addEventListener("input", () => {
