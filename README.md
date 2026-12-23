@@ -2,30 +2,46 @@
 
 **多 AI 模型聚合平台**，目标是在一个统一、简洁的界面中使用不同厂商提供的 AI 模型。
 
-项目采用静态前端 + Cloudflare Workers 后端，目前已接入 Google Gemini 和智谱 GLM 的对话 API。用户需要自行提供对应服务商的 API Key（BYOK）。
+项目采用静态前端 + Cloudflare Workers 后端。前端托管于 GitHub Pages，Worker 负责接收聊天请求并转发至对应模型服务商的官方 API。项目采用 BYOK（Bring Your Own Key）方式，用户自行提供 API Key。
 
-## 当前接入模型
+## 当前支持的模型服务商
 
-| 服务商 | 模型 | Model ID | 状态 |
-| --- | --- | --- | --- |
-| Google | Gemini 4 Hydrogen、Gemini 4 Helium | `gemini-4-hydrogen` `gemini-4-helium` | 已接入 |
-| 智谱 AI | GLM-4.7-Flash | `glm-4.7-flash` | 已接入 |
+- Google Gemini
+- 智谱 AI GLM
+- OpenAI GPT
+- DeepSeek
+- Anthropic Claude
+- 阿里云 Qwen
+- Moonshot Kimi
 
-模型可用性、免费额度、速率限制及价格以服务商官方最新政策为准。免费层通常有调用频率或用量限制，不代表无限量免费。
+前端会根据所选服务商显示对应的模型选项。模型列表及 API 路由配置以仓库中的 `app.js` 和 Cloudflare Worker 当前部署版本为准。界面中列出的模型不代表每个模型都已使用真实 API Key 完成逐一调用测试；实际可用性、账号权限、免费额度、速率限制及价格以服务商官方政策为准。
+
+### Google Gemini 模型 ID
+
+| 界面名称 | 官方 Model ID |
+| --- | --- |
+| Gemini 4 Helium | `gemini-helium` |
+| Gemini 4 Hydrogen | `gemini-4-hydrogen` |
+| Gemini 4 Neon | `gemini-4-neon` |
+| Gemini 4 Carbon | `gemini-4-carbon` |
+| Gemini 4 Argon | `gemini-4-argon` |
+
+**注意：** Gemini Helium 的官方 API Model ID 是 `gemini-helium`，并不是 `gemini-4-helium`。请以 [Google Gemini Helium 官方开发者文档](https://docs.cloud.google.com/gemini/platform/models/guides/gemini-helium) 为准。
 
 ## 当前功能
 
 - [x] 响应式聊天界面，支持桌面和移动设备。
-- [x] Gemini / GLM 模型切换。
+- [x] 多服务商切换：Gemini、GLM、GPT、DeepSeek、Claude、Qwen、Kimi。
+- [x] 根据所选服务商动态显示模型选项。
 - [x] 通过 Cloudflare Workers 转发模型 API 请求。
-- [x] 用户自行填写 Gemini 或 GLM API Key（BYOK）。
+- [x] 用户自行填写各服务商 API Key（BYOK）。
+- [x] API Key 默认保存在当前页面内存中，可选择记住在当前浏览器。
 - [x] 本地对话历史记录。
 - [x] 中文 / English 界面切换。
 - [x] PWA 基础配置。
 - [ ] 流式输出。
 - [ ] Markdown 和代码块的完善渲染。
 - [ ] 更完善的请求频率限制及用量保护。
-- [ ] 更多模型供应商。
 
 ## 技术架构
 
@@ -34,13 +50,14 @@
 | 前端托管 | GitHub Pages | 发布网页界面 |
 | 前端 | HTML、CSS、JavaScript | 聊天界面及交互 |
 | 后端 | Cloudflare Workers | 接收请求并转发至模型供应商 |
-| AI 模型 | Gemini 4 Hydrogen、GLM-4.7-Flash | 提供 AI 对话能力 |
+| 数据存储 | 浏览器本地存储、Cloudflare D1 | 保存本地设置/项目后端所需数据 |
+| AI 模型 | Gemini、GLM、GPT、DeepSeek、Claude、Qwen、Kimi | 提供 AI 对话能力 |
 
 前端通过 HTTPS 请求 Cloudflare Worker 的统一接口：
 
 `POST https://ai-aggregation.hyl120309.workers.dev/v1/chat`
 
-Worker 根据所选服务商，将请求转发到对应官方 API。当前版本由用户在网页设置中填写自己的 API Key；密钥随请求发送给 Worker 并用于上游调用，Worker 当前代码不将其写入持久化存储。请勿在公共或不可信设备上保存 API Key。
+Worker 根据所选服务商和模型，将请求转发到对应 API。API Key 由用户在网页设置中填写，随请求用于上游调用。请勿在公共或不可信设备上保存 API Key。
 
 ## 在线访问
 
@@ -61,10 +78,10 @@ cd AI-Aggregation
 
 ## API Key 与安全说明
 
-- 不要将 Gemini、GLM 或其他服务商的 API Key 写入 `index.html`、`app.js` 等前端文件。
+- 不要将 Gemini、GLM、OpenAI、DeepSeek、Claude、Qwen、Kimi 或其他服务商的 API Key 写入 `index.html`、`app.js` 等前端文件。
 - 不要把 API Key 提交到 GitHub，也不要在聊天记录或公开截图中泄露密钥。
-- API Key 默认只保留在当前页面内存中；只有主动勾选“记住”才会保存在当前浏览器的本地存储中。
-- 本地存储不是加密保险库；共享设备或公共电脑请勿勾选记住密钥。
+- API Key 默认只保留在当前页面内存中；只有主动选择记住密钥时才会保存在当前浏览器的本地存储中。
+- 本地存储不是加密保险库；共享设备或公共电脑请勿保存密钥。
 - Worker 负责转发请求，但来源校验本身不等于完整的身份验证或防滥用机制。
 - 使用前请了解对应服务商的免费额度、计费规则和 API 使用条款。
 
@@ -73,8 +90,8 @@ cd AI-Aggregation
 1. 增加流式输出，改善长回答体验。
 2. 完善 Markdown、代码块及错误提示。
 3. 增加请求频率限制和用量保护。
-4. 根据实际需求评估接入更多官方模型。
+4. 根据实际需求持续核对并更新各服务商模型列表。
 
 ## 项目说明
 
-本项目是独立开发的多模型聚合网站，不代表 Google、智谱或其他 AI 服务商的官方产品。模型名称、接口能力、免费额度、速率限制及价格可能变化，请以服务商官方文档为准。
+本项目是独立开发的多模型聚合网站，不代表 Google、智谱、OpenAI、DeepSeek、Anthropic、阿里云、Moonshot 或其他 AI 服务商的官方产品。模型名称、接口能力、免费额度、速率限制及价格可能变化，请以服务商官方文档为准。
