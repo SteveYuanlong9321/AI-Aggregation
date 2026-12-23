@@ -32,3 +32,17 @@
   color: #ffb4c0;
   opacity: 1;
 }
+
+/* Use the application icon as the shared brand mark */
+.brand-mark {
+  display: block;
+  object-fit: cover;
+  background: transparent;
+  box-shadow: 0 5px 22px #8778e344;
+}
+.welcome-orb {
+  display: block;
+  object-fit: cover;
+  background: transparent;
+  box-shadow: 0 10px 50px #9c8cff38;
+}
