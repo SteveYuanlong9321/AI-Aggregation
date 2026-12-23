@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-aggregation-shell-v1";
+const CACHE_NAME = "ai-aggregation-shell-v2";
 const APP_FILES = ["./", "./index.html", "./style.css", "./app.js", "./Icon.png"];
 
 self.addEventListener("install", event => {
