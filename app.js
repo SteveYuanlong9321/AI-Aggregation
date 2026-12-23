@@ -319,6 +319,32 @@ $("language-select").addEventListener("change", event => {
   currentLanguage = event.target.value === "en" ? "en" : "zh-CN";
   localStorage.setItem("ai-aggregation-language", currentLanguage);
   
+
+applyLanguage();
+});
+document.querySelectorAll("[data-toggle-key]").forEach(button => button.addEventListener("click", () => {
+  const input = $(button.dataset.toggleKey);
+  input.type = input.type === "password" ? "text" : "password";
+  button.dataset.visible = input.type === "text" ? "true" : "false";
+  button.textContent = t(button.dataset.visible === "true" ? "hide" : "show");
+}));
+$("settings-save").addEventListener("click", () => {
+  const keys = {gemini:$("gemini-key").value.trim(),glm:$("glm-key").value.trim()};
+  sessionKeys = keys;
+  if ($("remember-keys").checked) localStorage.setItem("ai-aggregation-api-keys",JSON.stringify(keys));
+  else localStorage.removeItem("ai-aggregation-api-keys");
+  closeSettings();
+  notify(currentLanguage === "en" ? "Settings saved in this browser." : "设置已保存到此浏览器。");
+});
+$("keys-clear").addEventListener("click", () => {
+  if (!window.confirm(t("clearConfirm"))) return;
+  localStorage.removeItem("ai-aggregation-api-keys");
+  $("gemini-key").value = "";
+  $("glm-key").value = "";
+  sessionKeys = {gemini:"",glm:""};
+  $("remember-keys").checked = false;
+  notify(currentLanguage === "en" ? "Saved API keys cleared." : "已清除保存的 API Key。");
+});
 const ACCOUNT_API = "https://ai-aggregation.hyl120309.workers.dev";
 let authToken = localStorage.getItem("ai-aggregation-session") || "";
 let currentUser = null;
@@ -402,30 +428,4 @@ $("account-logout").addEventListener("click", async () => {
 });
 showAccountMode("login");
 restoreAccount();
-
-applyLanguage();
-});
-document.querySelectorAll("[data-toggle-key]").forEach(button => button.addEventListener("click", () => {
-  const input = $(button.dataset.toggleKey);
-  input.type = input.type === "password" ? "text" : "password";
-  button.dataset.visible = input.type === "text" ? "true" : "false";
-  button.textContent = t(button.dataset.visible === "true" ? "hide" : "show");
-}));
-$("settings-save").addEventListener("click", () => {
-  const keys = {gemini:$("gemini-key").value.trim(),glm:$("glm-key").value.trim()};
-  sessionKeys = keys;
-  if ($("remember-keys").checked) localStorage.setItem("ai-aggregation-api-keys",JSON.stringify(keys));
-  else localStorage.removeItem("ai-aggregation-api-keys");
-  closeSettings();
-  notify(currentLanguage === "en" ? "Settings saved in this browser." : "设置已保存到此浏览器。");
-});
-$("keys-clear").addEventListener("click", () => {
-  if (!window.confirm(t("clearConfirm"))) return;
-  localStorage.removeItem("ai-aggregation-api-keys");
-  $("gemini-key").value = "";
-  $("glm-key").value = "";
-  sessionKeys = {gemini:"",glm:""};
-  $("remember-keys").checked = false;
-  notify(currentLanguage === "en" ? "Saved API keys cleared." : "已清除保存的 API Key。");
-});
 applyLanguage();
