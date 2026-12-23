@@ -5,7 +5,7 @@ const welcome = $("welcome");
 const toast = $("toast");
 const historyList = $("history-list");
 let conversations = [];
-let sessionKeys = {gemini:"",glm:""};
+let sessionKeys = {};
 let currentConversation = [];
 
 let activeConversationId = null;
@@ -201,9 +201,8 @@ async function sendMessage() {
   const text = promptBox.value.trim();
   if (!text) return;
   const provider = $("provider-select").value;
-  const model = provider === "gemini" ? $("model-select").value : "glm-4.7-flash";
-  const modelNames = {"gemini-4-hydrogen":"Gemini 4 Hydrogen","gemini-helium":"Gemini 4 Helium","glm-4.7-flash":"GLM-4.7-Flash"};
-  const modelName = modelNames[model] || model;
+  const model = $("model-select").value;
+  const modelName = $("model-select").selectedOptions[0]?.textContent || model;
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem("ai-aggregation-api-keys") || "{}"); } catch {}
   const apiKey = sessionKeys[provider] || stored[provider] || "";
@@ -257,12 +256,19 @@ $("history-toggle").addEventListener("click", () => {
   }
   historyList.hidden = !historyList.hidden;
 });
+const MODEL_OPTIONS = {
+  gemini:[["gemini-3.8-flash","Gemini 3.8 Flash"],["gemini-3.1-pro-preview","Gemini 3.1 Pro"],["gemini-3.5-flash-lite","Gemini 3.5 Flash-Lite"]],
+  glm:[["glm-5.4","GLM-5.4"],["glm-5.3-flash","GLM-5.3 Flash"],["glm-4.7-flash","GLM-4.7 Flash"]],
+  gpt:[["gpt-6.3-astra","GPT-6.3 Astra"],["gpt-6.2-sol","GPT-6.2 Sol"],["gpt-6.1-terra","GPT-6.1 Terra"],["gpt-6-luna","GPT-6 Luna"]],
+  deepseek:[["deepseek-v4-pro","DeepSeek V4 Pro"],["deepseek-flash","DeepSeek V4.1 Flash"]],
+  claude:[["claude-opus-5-5","Claude Opus 5.5"],["claude-sonnet-5-5","Claude Sonnet 5.5"],["claude-haiku-5-5","Claude Haiku 5.5"]],
+  qwen:[["qwen3.8-max","Qwen 3.8 Max"],["qwen3.8-flash","Qwen 3.8 Flash"],["qwen3.7-plus","Qwen 3.7 Plus"]],
+  kimi:[["kimi-k2.6","Kimi K2.6"],["kimi-k2.5","Kimi K2.5"]]
+};
 function updateModelChoices() {
   const provider = $("provider-select").value;
   const select = $("model-select");
-  const options = provider === "gemini"
-    ? [["gemini-4-hydrogen","Gemini 4 Hydrogen"],["gemini-helium","Gemini 4 Helium"]]
-    : [["glm-4.7-flash","GLM-4.7-Flash"]];
+  const options = MODEL_OPTIONS[provider] || MODEL_OPTIONS.gemini;
   select.replaceChildren(...options.map(([value,label]) => {
     const option = document.createElement("option");
     option.value = value;
@@ -328,8 +334,8 @@ function openSettings() {
     notify("浏览器无法读取本地存储，请检查隐私/站点存储设置。");
   }
   keys = { ...keys, ...sessionKeys };
-  $("gemini-key").value = keys.gemini || "";
-  $("glm-key").value = keys.glm || "";
+  $("key-provider-select").value = $("provider-select").value;
+  $("provider-api-key").value = keys[$("key-provider-select").value] || "";
   $("remember-keys").checked = Boolean(saved);
   modal.hidden = false;
 }
@@ -337,6 +343,7 @@ function closeSettings() { $("settings-modal").hidden = true; }
 $("settings-open").addEventListener("click", openSettings);
 $("settings-close").addEventListener("click", closeSettings);
 $("settings-modal").addEventListener("click", event => { if (event.target === $("settings-modal")) closeSettings(); });
+$("key-provider-select").addEventListener("change", () => { let keys={}; try { keys=JSON.parse(localStorage.getItem("ai-aggregation-api-keys")||"{}"); } catch {} $("provider-api-key").value=sessionKeys[$("key-provider-select").value] || keys[$("key-provider-select").value] || ""; });
 $("language-select").addEventListener("change", event => {
   currentLanguage = event.target.value === "en" ? "en" : "zh-CN";
   localStorage.setItem("ai-aggregation-language", currentLanguage);
@@ -351,8 +358,11 @@ document.querySelectorAll("[data-toggle-key]").forEach(button => button.addEvent
   button.textContent = t(button.dataset.visible === "true" ? "hide" : "show");
 }));
 $("settings-save").addEventListener("click", () => {
-  const keys = {gemini:$("gemini-key").value.trim(),glm:$("glm-key").value.trim()};
-  sessionKeys = keys;
+  let keys = {};
+  try { keys = JSON.parse(localStorage.getItem("ai-aggregation-api-keys") || "{}"); } catch {}
+  keys = { ...keys, ...sessionKeys };
+  keys[$("key-provider-select").value] = $("provider-api-key").value.trim();
+  sessionKeys = { ...sessionKeys, [$("key-provider-select").value]:$("provider-api-key").value.trim() };
   try {
     if ($("remember-keys").checked) {
       const serialized = JSON.stringify(keys);
@@ -370,9 +380,8 @@ $("settings-save").addEventListener("click", () => {
 $("keys-clear").addEventListener("click", () => {
   if (!window.confirm(t("clearConfirm"))) return;
   localStorage.removeItem("ai-aggregation-api-keys");
-  $("gemini-key").value = "";
-  $("glm-key").value = "";
-  sessionKeys = {gemini:"",glm:""};
+  $("provider-api-key").value = "";
+  sessionKeys = {};
   $("remember-keys").checked = false;
   notify(currentLanguage === "en" ? "Saved API keys cleared." : "已清除保存的 API Key。");
 });
