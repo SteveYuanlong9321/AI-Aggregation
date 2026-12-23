@@ -32,7 +32,7 @@
       <header class="topbar">
         <button class="icon-button mobile-menu" id="menu-toggle" aria-label="打开菜单">☰</button>
         <div class="breadcrumb">工作空间 <span>/</span> <strong>新对话</strong></div>
-        <div class="top-actions"><span class="prototype-tag">EARLY ACCESS</span></div>
+        <div class="top-actions"><button class="settings-button" id="settings-open" type="button" aria-label="Settings">⚙ <span data-i18n="settings">设置</span></button><select class="language-select" id="language-select" aria-label="Language"><option value="zh-CN">简体中文</option><option value="en">English</option></select><span class="prototype-tag">EARLY ACCESS</span></div>
       </header>
 
       <section class="chat-area" id="chat-area">
@@ -71,6 +71,19 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="settings-heading"><div><p class="eyebrow" data-i18n="preferences">PREFERENCES</p><h2 id="settings-title" data-i18n="settings">设置</h2></div><button class="icon-button" id="settings-close" type="button" aria-label="Close">×</button></div>
+      <p class="settings-description" data-i18n="settingsDescription">API Key 仅保存在当前浏览器中。共享设备请勿保存密钥。</p>
+      <label class="settings-label" for="gemini-key">Gemini API Key</label>
+      <div class="key-field"><input id="gemini-key" type="password" autocomplete="off" placeholder="Paste your Gemini API key"><button type="button" data-toggle-key="gemini-key" data-i18n="show">显示</button></div>
+      <label class="settings-label" for="glm-key">GLM API Key</label>
+      <div class="key-field"><input id="glm-key" type="password" autocomplete="off" placeholder="Paste your GLM API key"><button type="button" data-toggle-key="glm-key" data-i18n="show">显示</button></div>
+      <label class="remember-key"><input id="remember-keys" type="checkbox"><span data-i18n="rememberKeys">在此浏览器记住 API Key（不建议在公共设备使用）</span></label>
+      <div class="settings-actions"><button class="text-button" id="keys-clear" type="button" data-i18n="clearKeys">清除密钥</button><button class="primary-button" id="settings-save" type="button" data-i18n="saveSettings">保存设置</button></div>
+      <p class="settings-footnote" data-i18n="apiNotice">注意：当前版本尚未连接模型服务。保存密钥不会自动启用 AI 回复。</p>
+    </section>
+  </div>
   <script>\n    if ("serviceWorker" in navigator) {\n      window.addEventListener("load", () => {\n        navigator.serviceWorker.register("./sw.js").catch(error => console.warn("Service Worker registration failed:", error));\n      });\n    }\n  </script>\n  <script src="./app.js"></script>
 </body>
 </html>
