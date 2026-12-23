@@ -54,3 +54,32 @@
   border-radius: inherit;
   object-fit: cover;
 }
+
+
+/* Gemini-inspired controls and API settings */
+.top-actions{display:flex;align-items:center;gap:10px}
+.settings-button,.language-select{border:1px solid var(--line);background:#1b2030;color:#dce1ec;border-radius:9px;padding:8px 10px;font-size:11px;cursor:pointer}
+.settings-button:hover,.language-select:hover{border-color:#8f82d5}
+.language-select{padding:8px 9px}
+.settings-button{display:flex;align-items:center;gap:7px}
+.icon-button{border:1px solid var(--line);background:#202637;color:#cbd2e0;border-radius:9px;width:34px;height:34px;font-size:20px;cursor:pointer}
+.modal-backdrop{position:fixed;inset:0;z-index:20;background:#080a10c9;backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px}
+.modal-backdrop[hidden]{display:none}
+.settings-dialog{width:min(480px,100%);background:#191e2b;border:1px solid #ffffff1a;border-radius:19px;padding:25px;box-shadow:0 25px 90px #0009}
+.settings-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.settings-heading .eyebrow{margin-bottom:6px}
+.settings-heading h2{font-size:23px;letter-spacing:-.5px;margin:0}
+.settings-description,.settings-footnote{color:#929caf;font-size:12px;line-height:1.65}
+.settings-description{margin:0 0 22px}
+.settings-label{display:block;color:#dce1ec;font-size:12px;font-weight:600;margin:16px 0 8px}
+.key-field{display:flex;gap:7px}
+.key-field input{min-width:0;flex:1;background:#111622;border:1px solid #ffffff18;border-radius:9px;padding:11px 12px;color:#edf0f8;outline:none;font-size:12px}
+.key-field input:focus{border-color:#8f82d5}
+.key-field button,.text-button{border:1px solid var(--line);background:#242a39;color:#bfc7d6;border-radius:8px;padding:0 11px;font-size:11px;cursor:pointer}
+.remember-key{display:flex;align-items:flex-start;gap:9px;color:#a6afbd;font-size:11px;line-height:1.5;margin:18px 0}
+.remember-key input{accent-color:#9c8df4;margin-top:1px}
+.settings-actions{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
+.primary-button{border:0;border-radius:9px;background:linear-gradient(135deg,#b2a6ff,#8274e9);color:#17152a;font-weight:700;padding:10px 15px;font-size:12px;cursor:pointer}
+.text-button{padding:9px 12px}
+.settings-footnote{border-top:1px solid var(--line);padding-top:14px;margin:17px 0 0;font-size:10px}
+@media(max-width:700px){.top-actions{gap:6px}.settings-button,.language-select{padding:7px 8px;font-size:10px}.prototype-tag{display:none}.settings-dialog{padding:20px}}
