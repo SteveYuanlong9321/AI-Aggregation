@@ -320,9 +320,13 @@ window.addEventListener("appinstalled", () => {
 
 function openSettings() {
   const modal = $("settings-modal");
-  const saved = localStorage.getItem("ai-aggregation-api-keys");
-  let keys = {};
-  try { keys = saved ? JSON.parse(saved) : {}; } catch {}
+  let saved = null, keys = {};
+  try {
+    saved = localStorage.getItem("ai-aggregation-api-keys");
+    keys = saved ? JSON.parse(saved) : {};
+  } catch (error) {
+    notify("浏览器无法读取本地存储，请检查隐私/站点存储设置。");
+  }
   keys = { ...keys, ...sessionKeys };
   $("gemini-key").value = keys.gemini || "";
   $("glm-key").value = keys.glm || "";
@@ -349,10 +353,19 @@ document.querySelectorAll("[data-toggle-key]").forEach(button => button.addEvent
 $("settings-save").addEventListener("click", () => {
   const keys = {gemini:$("gemini-key").value.trim(),glm:$("glm-key").value.trim()};
   sessionKeys = keys;
-  if ($("remember-keys").checked) localStorage.setItem("ai-aggregation-api-keys",JSON.stringify(keys));
-  else localStorage.removeItem("ai-aggregation-api-keys");
-  closeSettings();
-  notify(currentLanguage === "en" ? "Settings saved in this browser." : "设置已保存到此浏览器。");
+  try {
+    if ($("remember-keys").checked) {
+      const serialized = JSON.stringify(keys);
+      localStorage.setItem("ai-aggregation-api-keys", serialized);
+      if (localStorage.getItem("ai-aggregation-api-keys") !== serialized) throw new Error("保存校验失败");
+    } else {
+      localStorage.removeItem("ai-aggregation-api-keys");
+    }
+    closeSettings();
+    notify($("remember-keys").checked ? "API Key 已保存到此浏览器；刷新后仍会保留。" : "API Key 仅在当前页面有效，刷新后需要重新填写。");
+  } catch (error) {
+    notify("浏览器拒绝保存 API Key。请允许此网站使用本地存储，或关闭无痕模式后重试。");
+  }
 });
 $("keys-clear").addEventListener("click", () => {
   if (!window.confirm(t("clearConfirm"))) return;
@@ -418,19 +431,37 @@ $("account-submit").addEventListener("click", async () => {
   const username = $("account-username").value.trim();
   const password = $("account-password").value;
   const nickname = $("account-nickname").value.trim();
-  if (!username || !password) { notify("请填写用户名和密码。"); return; }
-  $("account-submit").disabled = true;
+  const feedback = $("account-feedback");
+  if (!username || !password) {
+    feedback.textContent = "请填写用户名和密码。";
+    notify("请填写用户名和密码。");
+    return;
+  }
+  const button = $("account-submit");
+  const mode = accountMode;
+  button.disabled = true;
+  button.textContent = mode === "login" ? "登录中…" : "正在创建账号…";
+  feedback.textContent = mode === "login" ? "正在连接账号服务…" : "正在提交注册信息…";
   try {
-    const data = await accountRequest(accountMode==="login" ? "/v1/auth/login" : "/v1/auth/register", {username,password,nickname});
+    const data = await accountRequest(mode === "login" ? "/v1/auth/login" : "/v1/auth/register", {username,password,nickname});
     authToken = data.token;
     currentUser = data.user;
     localStorage.setItem("ai-aggregation-session", authToken);
     renderAccount();
     $("account-modal").hidden = true;
     $("account-password").value = "";
-    notify(accountMode==="login" ? "登录成功。" : "账号创建成功。");
-  } catch(error) { notify(error.message || "账号操作失败。"); }
-  finally { $("account-submit").disabled = false; }
+    feedback.textContent = "";
+    notify(mode === "login" ? "登录成功。" : "账号创建成功。");
+  } catch(error) {
+    const message = error instanceof TypeError
+      ? "无法连接账号服务，请检查网络或稍后重试。"
+      : (error.message || "账号操作失败。");
+    feedback.textContent = message;
+    notify(message);
+  } finally {
+    button.disabled = false;
+    button.textContent = mode === "login" ? "登录" : "创建账号";
+  }
 });
 $("profile-save").addEventListener("click", async () => {
   try { const data=await accountRequest("/v1/auth/profile",{nickname:$("profile-nickname").value.trim()}); currentUser=data.user; renderAccount(); notify("昵称已更新。"); }
