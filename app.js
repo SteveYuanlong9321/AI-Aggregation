@@ -267,7 +267,7 @@ const MODEL_OPTIONS = {
   deepseek:[["deepseek-v4-pro","DeepSeek V4 Pro"],["deepseek-flash","DeepSeek V4.1 Flash"]],
   claude:[["claude-opus-5-5","Claude Opus 5.5"],["claude-sonnet-5-5","Claude Sonnet 5.5"],["claude-haiku-5-5","Claude Haiku 5.5"]],
   qwen:[["qwen3.8-max","Qwen 3.8 Max"],["qwen3.8-flash","Qwen 3.8 Flash"],["qwen3.7-plus","Qwen 3.7 Plus"]],
-  kimi:[["kimi-k2.6","Kimi K2.6"],["kimi-k2.5","Kimi K2.5"]]
+  kimi:[["kimi-k3.1-pro","Kimi K3.1 Pro"],["kimi-k3.1-pro-highspeed","Kimi K3.1 Pro Highspeed"],["kimi-k3","Kimi K3"]]
 };
 function updateModelChoices() {
   const provider = $("provider-select").value;
