@@ -98,7 +98,7 @@ function addMessage(role, text, model) {
   if (role === "user") avatar.textContent = t("user");
   else {
     const icon = document.createElement("img");
-    icon.src = "./assets/ai-aggregation-icon.png";
+    icon.src = "./Icon.png?v=2";
     icon.alt = "";
     icon.width = 29;
     icon.height = 29;
@@ -200,9 +200,10 @@ function newChat() {
 async function sendMessage() {
   const text = promptBox.value.trim();
   if (!text) return;
-  const provider = $("model-select").value;
-  const providerNames = {gemini:"Gemini 4 Hydrogen",glm:"GLM-4.7-Flash"};
-  const modelName = providerNames[provider] || provider;
+  const provider = $("provider-select").value;
+  const model = provider === "gemini" ? $("model-select").value : "glm-4.7-flash";
+  const modelNames = {"gemini-4-hydrogen":"Gemini 4 Hydrogen","gemini-helium":"Gemini 4 Helium","glm-4.7-flash":"GLM-4.7-Flash"};
+  const modelName = modelNames[model] || model;
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem("ai-aggregation-api-keys") || "{}"); } catch {}
   const apiKey = sessionKeys[provider] || stored[provider] || "";
@@ -222,7 +223,7 @@ async function sendMessage() {
   try {
     const response = await fetch("https://ai-aggregation.hyl120309.workers.dev/v1/chat", {
       method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({provider,apiKey,messages:currentConversation.map(item=>({role:item.role,content:item.text}))})
+      body:JSON.stringify({provider,model,apiKey,messages:currentConversation.map(item=>({role:item.role,content:item.text}))})
     });
     const data = await response.json().catch(()=>({}));
     if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
@@ -256,9 +257,25 @@ $("history-toggle").addEventListener("click", () => {
   }
   historyList.hidden = !historyList.hidden;
 });
-$("model-select").addEventListener("change", (event) => {
-  $("model-state").textContent = event.target.value === "gemini" ? "Gemini 4 Hydrogen" : "GLM-4.7-Flash";
+function updateModelChoices() {
+  const provider = $("provider-select").value;
+  const select = $("model-select");
+  const options = provider === "gemini"
+    ? [["gemini-4-hydrogen","Gemini 4 Hydrogen"],["gemini-helium","Gemini 4 Helium"]]
+    : [["glm-4.7-flash","GLM-4.7-Flash"]];
+  select.replaceChildren(...options.map(([value,label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    return option;
+  }));
+  $("model-state").textContent = options[0][1];
+}
+$("provider-select").addEventListener("change", updateModelChoices);
+$("model-select").addEventListener("change", () => {
+  $("model-state").textContent = $("model-select").selectedOptions[0]?.textContent || "";
 });
+updateModelChoices();
 $("menu-toggle").addEventListener("click", () => $("sidebar").classList.toggle("open"));
 promptBox.addEventListener("input", () => {
   promptBox.style.height = "auto";
