@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "AI Aggregation",
+  "short_name": "AI Aggregation",
+  "description": "多模型 AI 统一工作空间",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10131b",
+  "theme_color": "#10131b",
+  "icons": [
+    {
+      "src": "./Icon.png",
+      "type": "image/png"
+    }
+  ]
+}
