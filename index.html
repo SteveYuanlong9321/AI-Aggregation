@@ -56,13 +56,11 @@
           <div class="composer-toolbar">
             <label class="model-label" for="provider-select">AI</label>
             <select id="provider-select" aria-label="选择 AI 服务商">
-              <option value="gemini">Gemini · Google</option>
-              <option value="glm">GLM · Zhipu AI</option>
+              <option value="gemini">Gemini</option><option value="glm">GLM</option><option value="gpt">GPT</option><option value="deepseek">DeepSeek</option><option value="claude">Claude</option><option value="qwen">Qwen</option><option value="kimi">Kimi</option>
             </select>
             <label class="model-label" for="model-select">MODEL</label>
             <select id="model-select" aria-label="选择模型">
-              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
-              <option value="gemini-helium">Gemini 4 Helium</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
             </select>
             <span class="model-state" id="model-state">待配置 API</span>
           </div>
@@ -72,7 +70,7 @@
             <button class="send-button" id="send-button" aria-label="发送消息"><span>发送</span><b>↑</b></button>
           </div>
         </div>
-        <p class="disclaimer">AI 生成的内容可能不准确，请核实重要信息。可选择 Gemini 或 GLM 开始对话。</p>
+        <p class="disclaimer">AI 生成的内容可能不准确，请核实重要信息。可选择不同 AI 模型开始对话。</p>
       </section>
     </main>
   </div>
@@ -106,10 +104,12 @@
     <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div class="settings-heading"><div><p class="eyebrow" data-i18n="preferences">PREFERENCES</p><h2 id="settings-title" data-i18n="settings">设置</h2></div><button class="icon-button" id="settings-close" type="button" aria-label="Close">×</button></div>
       <p class="settings-description" data-i18n="settingsDescription">API Key 仅保存在当前浏览器中。共享设备请勿保存密钥。</p>
-      <label class="settings-label" for="gemini-key">Gemini API Key</label>
-      <div class="key-field"><input id="gemini-key" type="password" autocomplete="off" placeholder="Paste your Gemini API key"><button type="button" data-toggle-key="gemini-key" data-i18n="show">显示</button></div>
-      <label class="settings-label" for="glm-key">GLM API Key</label>
-      <div class="key-field"><input id="glm-key" type="password" autocomplete="off" placeholder="Paste your GLM API key"><button type="button" data-toggle-key="glm-key" data-i18n="show">显示</button></div>
+      <label class="settings-label" for="key-provider-select">选择 AI</label>
+      <select id="key-provider-select" class="account-input">
+        <option value="gemini">Gemini</option><option value="glm">GLM</option><option value="gpt">GPT</option><option value="deepseek">DeepSeek</option><option value="claude">Claude</option><option value="qwen">Qwen</option><option value="kimi">Kimi</option>
+      </select>
+      <label class="settings-label" for="provider-api-key">API Key</label>
+      <div class="key-field"><input id="provider-api-key" type="password" autocomplete="off" placeholder="Paste API Key"><button type="button" data-toggle-key="provider-api-key" data-i18n="show">显示</button></div>
       <label class="remember-key"><input id="remember-keys" type="checkbox"><span data-i18n="rememberKeys">在此浏览器记住 API Key（不建议在公共设备使用）</span></label>
       <div class="settings-actions"><button class="text-button" id="keys-clear" type="button" data-i18n="clearKeys">清除密钥</button><button class="primary-button" id="settings-save" type="button" data-i18n="saveSettings">保存设置</button></div>
       <p class="settings-footnote" data-i18n="apiNotice">注意：当前版本尚未连接模型服务。保存密钥不会自动启用 AI 回复。</p>
