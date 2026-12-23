@@ -383,7 +383,7 @@ let accountMode = "login";
 async function accountRequest(path, body, method="POST") {
   const headers = {"Content-Type":"application/json"};
   if (authToken) headers.Authorization = "Bearer " + authToken;
-  const response = await fetch(ACCOUNT_API + path, {method,headers, ...(body ? {body:JSON.stringify(body)} : {})});
+  const response = await fetch(ACCOUNT_API + path, {method,headers,signal:AbortSignal.timeout(20000), ...(body ? {body:JSON.stringify(body)} : {})});
   const data = await response.json().catch(()=>({}));
   if (!response.ok) throw new Error(data.error || "HTTP " + response.status);
   return data;
@@ -453,9 +453,11 @@ $("account-submit").addEventListener("click", async () => {
     feedback.textContent = "";
     notify(mode === "login" ? "登录成功。" : "账号创建成功。");
   } catch(error) {
-    const message = error instanceof TypeError
-      ? "无法连接账号服务，请检查网络或稍后重试。"
-      : (error.message || "账号操作失败。");
+    const message = error?.name === "TimeoutError" || error?.name === "AbortError"
+      ? "账号服务响应超时，请检查网络后重试。如果刚才的注册可能已提交成功，可以切换到登录试试。"
+      : error instanceof TypeError
+        ? "无法连接账号服务，请检查网络或稍后重试。"
+        : (error.message || "账号操作失败。");
     feedback.textContent = message;
     notify(message);
   } finally {
