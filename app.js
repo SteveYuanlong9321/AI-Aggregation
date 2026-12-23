@@ -22,7 +22,15 @@ function addMessage(role, text, model) {
   item.className = "message " + role;
   const avatar = document.createElement("div");
   avatar.className = "avatar";
-  avatar.textContent = role === "user" ? "你" : "AI";
+  if (role === "user") avatar.textContent = "你";
+  else {
+    const icon = document.createElement("img");
+    icon.src = "./assets/ai-aggregation-icon.png";
+    icon.alt = "";
+    icon.width = 29;
+    icon.height = 29;
+    avatar.append(icon);
+  }
   const body = document.createElement("div");
   body.className = "message-body";
   const meta = document.createElement("div");
